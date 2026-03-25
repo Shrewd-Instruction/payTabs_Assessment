@@ -1,0 +1,378 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-0001-0001-0001-000000000001",
+    "name": "Transaction Processing Engine",
+    "description": "All endpoints for the PayTabs assessment Transaction Processing Engine. Import this collection together with `Transaction-Engine.postman_environment.json` and set the environment to `Transaction Engine - Local` before running requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Liveness probe — confirms the server is running."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\"status\":\"ok\"}\n",
+              "originalRequest": {
+                "method": "GET",
+                "url": { "raw": "{{baseUrl}}/health" }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Card",
+      "item": [
+        {
+          "name": "GET Balance — active card",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/card/balance/{{cardNumber}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "card", "balance", "{{cardNumber}}"]
+            },
+            "description": "Returns the current balance for the card identified by {{cardNumber}}."
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"SUCCESS\",\n  \"respCode\": \"00\",\n  \"cardNumber\": \"4716284539172073\",\n  \"balance\": 1000\n}\n",
+              "originalRequest": {
+                "method": "GET",
+                "url": { "raw": "{{baseUrl}}/api/card/balance/4716284539172073" }
+              }
+            },
+            {
+              "name": "404 Invalid Card",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"FAILED\",\n  \"respCode\": \"05\",\n  \"message\": \"invalid card\"\n}\n",
+              "originalRequest": {
+                "method": "GET",
+                "url": { "raw": "{{baseUrl}}/api/card/balance/9999999999999999" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Transaction History — active card",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/card/transactions/{{cardNumber}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "card", "transactions", "{{cardNumber}}"]
+            },
+            "description": "Returns all recorded transactions for the card. Run some POST /api/transaction requests first to populate history."
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"SUCCESS\",\n  \"respCode\": \"00\",\n  \"cardNumber\": \"4716284539172073\",\n  \"transactions\": [\n    {\n      \"transactionId\": \"TXN-20260325-000001\",\n      \"cardNumber\": \"4716284539172073\",\n      \"type\": \"withdraw\",\n      \"amount\": 200,\n      \"status\": \"SUCCESS\",\n      \"timestamp\": \"2026-03-25T10:00:00Z\"\n    }\n  ]\n}\n",
+              "originalRequest": {
+                "method": "GET",
+                "url": { "raw": "{{baseUrl}}/api/card/transactions/4716284539172073" }
+              }
+            },
+            {
+              "name": "404 Invalid Card",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"FAILED\",\n  \"respCode\": \"05\",\n  \"message\": \"invalid card\"\n}\n",
+              "originalRequest": {
+                "method": "GET",
+                "url": { "raw": "{{baseUrl}}/api/card/transactions/9999999999999999" }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transaction",
+      "item": [
+        {
+          "name": "POST Withdraw — success",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cardNumber\": \"{{cardNumber}}\",\n  \"pin\": \"{{pin}}\",\n  \"type\": \"withdraw\",\n  \"amount\": 200\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transaction",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transaction"]
+            },
+            "description": "Withdraws 200 from the active card. Balance should decrease by 200."
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"SUCCESS\",\n  \"respCode\": \"00\",\n  \"balance\": 800\n}\n",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"cardNumber\":\"4716284539172073\",\"pin\":\"1125\",\"type\":\"withdraw\",\"amount\":200}"
+                },
+                "url": { "raw": "{{baseUrl}}/api/transaction" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Topup — success",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cardNumber\": \"{{cardNumber}}\",\n  \"pin\": \"{{pin}}\",\n  \"type\": \"topup\",\n  \"amount\": 500\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transaction",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transaction"]
+            },
+            "description": "Tops up 500 on the active card. Balance should increase by 500."
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"SUCCESS\",\n  \"respCode\": \"00\",\n  \"balance\": 1500\n}\n",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"cardNumber\":\"4716284539172073\",\"pin\":\"1125\",\"type\":\"topup\",\"amount\":500}"
+                },
+                "url": { "raw": "{{baseUrl}}/api/transaction" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Withdraw — invalid card (05)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cardNumber\": \"9999999999999999\",\n  \"pin\": \"1234\",\n  \"type\": \"withdraw\",\n  \"amount\": 100\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transaction",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transaction"]
+            },
+            "description": "Card number does not exist in the system. Expected respCode 05."
+          },
+          "response": [
+            {
+              "name": "422 Invalid Card",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"FAILED\",\n  \"respCode\": \"05\",\n  \"message\": \"invalid card\"\n}\n",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"cardNumber\":\"9999999999999999\",\"pin\":\"1234\",\"type\":\"withdraw\",\"amount\":100}"
+                },
+                "url": { "raw": "{{baseUrl}}/api/transaction" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Withdraw — blocked card (05)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cardNumber\": \"4000000000000002\",\n  \"pin\": \"9999\",\n  \"type\": \"withdraw\",\n  \"amount\": 100\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transaction",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transaction"]
+            },
+            "description": "Card exists but has BLOCKED status. Expected respCode 05."
+          },
+          "response": [
+            {
+              "name": "422 Blocked Card",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"FAILED\",\n  \"respCode\": \"05\",\n  \"message\": \"invalid card\"\n}\n",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"cardNumber\":\"4000000000000002\",\"pin\":\"9999\",\"type\":\"withdraw\",\"amount\":100}"
+                },
+                "url": { "raw": "{{baseUrl}}/api/transaction" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Withdraw — invalid PIN (06)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cardNumber\": \"{{cardNumber}}\",\n  \"pin\": \"0000\",\n  \"type\": \"withdraw\",\n  \"amount\": 100\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transaction",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transaction"]
+            },
+            "description": "Card exists but PIN is wrong. Expected respCode 06."
+          },
+          "response": [
+            {
+              "name": "422 Invalid PIN",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"FAILED\",\n  \"respCode\": \"06\",\n  \"message\": \"invalid PIN\"\n}\n",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"cardNumber\":\"4716284539172073\",\"pin\":\"0000\",\"type\":\"withdraw\",\"amount\":100}"
+                },
+                "url": { "raw": "{{baseUrl}}/api/transaction" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Withdraw — insufficient balance (99)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cardNumber\": \"{{cardNumber}}\",\n  \"pin\": \"{{pin}}\",\n  \"type\": \"withdraw\",\n  \"amount\": 9999\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transaction",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transaction"]
+            },
+            "description": "Amount exceeds available balance. Expected respCode 99."
+          },
+          "response": [
+            {
+              "name": "422 Insufficient Balance",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"FAILED\",\n  \"respCode\": \"99\",\n  \"message\": \"insufficient balance\"\n}\n",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"cardNumber\":\"4716284539172073\",\"pin\":\"1125\",\"type\":\"withdraw\",\"amount\":9999}"
+                },
+                "url": { "raw": "{{baseUrl}}/api/transaction" }
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST — invalid transaction type (12)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cardNumber\": \"{{cardNumber}}\",\n  \"pin\": \"{{pin}}\",\n  \"type\": \"transfer\",\n  \"amount\": 100\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transaction",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transaction"]
+            },
+            "description": "Type is not withdraw or topup. Expected respCode 12."
+          },
+          "response": [
+            {
+              "name": "422 Invalid Type",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"FAILED\",\n  \"respCode\": \"12\",\n  \"message\": \"invalid transaction type\"\n}\n",
+              "originalRequest": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"cardNumber\":\"4716284539172073\",\"pin\":\"1125\",\"type\":\"transfer\",\"amount\":100}"
+                },
+                "url": { "raw": "{{baseUrl}}/api/transaction" }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
